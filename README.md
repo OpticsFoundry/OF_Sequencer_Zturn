@@ -67,8 +67,6 @@ The carrier board's LED1 is an inverted copy of the Z-turn's onboard RGB LED. Th
 
 With a file named NOINSTALL on the SD card, booting from the SD card works as described below and doesn't change the QSPI flash. The Ethernet command `install_from_sd` installs BOOT.BIN from an SD card inserted into a running board, independent of the boot mode and of the NOINSTALL file (see sd_installer.h).
 
-Firmware from before 2026-12-09 worked the other way around: it installed only if there was a file named INSTALL on the card, and ignored NOINSTALL. Which rule applies depends on the BOOT.BIN on the card, not on the firmware in the board's QSPI flash. Current firmware ignores the INSTALL file; `CLA_CopySequencerFirmwareToSDCard` still writes it, so that cards with older firmware install, too.
-
 ## Updating the firmware over Ethernet
 
 Firmware built from this repository from 2026-11-26 on can write a new boot image into its own QSPI flash over Ethernet. No JTAG programmer is needed. (A board running older firmware needs to be updated once using JTAG, see above, or an SD card, see below.)
