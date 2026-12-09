@@ -47,11 +47,15 @@ Right click on "Assistant" OpticsFoundry_Seq_Zturn_App -> Release and select it.
 
 Right click on projects in "Explorer" and select "Build all", or just "Build", then "Create Boot Image".
 
+### Downloading the firmware
+
+The current firmware boot image is part of this repository: [BOOT.BIN](https://github.com/opticsfoundry/OF_Sequencer_Zturn/raw/main/OF_Sequencer_Zturn_Vitis_2023.1/OpticsFoundry_Seq_Zturn_App_system/_ide/bootimage/BOOT.BIN) (.\OF_Sequencer_Zturn_Vitis_2023.1\OpticsFoundry_Seq_Zturn_App_system\_ide\bootimage\BOOT.BIN). It is updated together with the source code, so you don't need Vivado or Vitis to install the firmware. Install it with an SD card (below) or over Ethernet (see "Updating the firmware over Ethernet").
+
 ### Installing the firmware on a new board with an SD card (no JTAG programmer needed)
 
 A board with any other firmware in its QSPI flash (e.g. a factory fresh Z-turn) can be set up with an installer SD card:
 
-1. Format a microSD card with FAT32 (FAT16 also works). Copy .\OF_Sequencer_Zturn_Vitis_2023.1\OpticsFoundry_Seq_Zturn_App_system\_ide\bootimage\BOOT.bin onto it, named BOOT.BIN, and create an empty file named INSTALL (any extension, e.g. INSTALL.txt) next to it, both in the root folder. To copy the firmware of a working board instead, put the card into the PC's card reader and call `CLA_CopySequencerFirmwareToSDCard(Sequencer, "E:\\")` (Python: `copy_sequencer_firmware_to_sd_card`, demo: `DemoCopySequencerFirmwareToSDCard()` in ControlLight.cpp). It reads the firmware from the board's QSPI flash over Ethernet (the image it booted from, after an SD card boot its primary image) and writes BOOT.BIN and INSTALL onto the card. `CLA_SaveSequencerFirmware(Sequencer, "file.bin")` saves that image as a file. Both need firmware from 2026-11-26 (evening) on, which has the Ethernet command `read_firmware_image`.
+1. Format a microSD card with FAT32 (FAT16 also works). Copy [BOOT.BIN](https://github.com/opticsfoundry/OF_Sequencer_Zturn/raw/main/OF_Sequencer_Zturn_Vitis_2023.1/OpticsFoundry_Seq_Zturn_App_system/_ide/bootimage/BOOT.BIN) (see "Downloading the firmware") into its root folder, named BOOT.BIN. Make sure there is no file named NOINSTALL on the card (see "Booting from SD card" below). To copy the firmware of a working board instead, put the card into the PC's card reader and call `CLA_CopySequencerFirmwareToSDCard(Sequencer, "E:\\")` (Python: `copy_sequencer_firmware_to_sd_card`, demo: `DemoCopySequencerFirmwareToSDCard()` in ControlLight.cpp). It reads the firmware from the board's QSPI flash over Ethernet (the image it booted from, after an SD card boot its primary image), writes it as BOOT.BIN onto the card, and removes a NOINSTALL file if there is one. `CLA_SaveSequencerFirmware(Sequencer, "file.bin")` saves that image as a file. Both need firmware from 2026-11-26 (evening) on, which has the Ethernet command `read_firmware_image`.
 
 2. Switch the board off, set JP1 to Open and JP2 to Closed (SD card boot mode), insert the card, and switch the board on. Make sure both jumpers are seated properly: with both jumpers open, the board doesn't boot at all.
 
@@ -61,7 +65,9 @@ A board with any other firmware in its QSPI flash (e.g. a factory fresh Z-turn) 
 
 The carrier board's LED1 is an inverted copy of the Z-turn's onboard RGB LED. The firmware drives the LED such that LED1 on the front panel shows the intended colour, so the onboard LED shows the complementary colour (`STATUS_LED_ACTIVE_LOW` in FireflyControl.c).
 
-Without the INSTALL file, booting from the SD card works as described below and doesn't change the QSPI flash. The Ethernet command `install_from_sd` installs BOOT.BIN from an SD card inserted into a running board, independent of the boot mode and of the INSTALL file (see sd_installer.h).
+With a file named NOINSTALL on the SD card, booting from the SD card works as described below and doesn't change the QSPI flash. The Ethernet command `install_from_sd` installs BOOT.BIN from an SD card inserted into a running board, independent of the boot mode and of the NOINSTALL file (see sd_installer.h).
+
+Firmware from before 2026-12-09 worked the other way around: it installed only if there was a file named INSTALL on the card, and ignored NOINSTALL. Which rule applies depends on the BOOT.BIN on the card, not on the firmware in the board's QSPI flash. Current firmware ignores the INSTALL file; `CLA_CopySequencerFirmwareToSDCard` still writes it, so that cards with older firmware install, too.
 
 ## Updating the firmware over Ethernet
 
@@ -71,7 +77,7 @@ Firmware built from this repository from 2026-11-26 on can write a new boot imag
 
    C:\OpticsFoundry\OF_Sequencer_Zturn\OF_Sequencer_Zturn_Vitis_2023.1\OpticsFoundry_Seq_Zturn_App_system\_ide\bootimage\BOOT.bin
 
-   This file is only replaced by "Create Boot Image" (or the equivalent command line `D:\Xilinx\Vitis\2023.1\bin\bootgen.bat -arch zynq -image ...\_ide\bootimage\OpticsFoundry_Seq_Zturn_App_system.bif -w -o i ...\_ide\bootimage\BOOT.bin`). Building the application alone leaves an older BOOT.bin there. If in doubt, check the file date, or search the file for the build date string (e.g. "Nov 28 2026 14:15:50"), which `get_firmware_info` reports after installation.
+   This file is only replaced by "Create Boot Image" (or the equivalent command line `D:\Xilinx\Vitis\2023.1\bin\bootgen.bat -arch zynq -image ...\_ide\bootimage\OpticsFoundry_Seq_Zturn_App_system.bif -w -o i ...\_ide\bootimage\BOOT.bin`). Building the application alone leaves an older BOOT.bin there. If in doubt, check the file date, or search the file for the build date string (e.g. "Nov 28 2026 14:15:50"), which `get_firmware_info` reports after installation. This BOOT.BIN is tracked in git (an exception in .gitignore), so commit it together with the source changes it was built from; that keeps the downloadable firmware up to date. Without Vitis, use the BOOT.BIN downloaded from GitHub (see "Downloading the firmware").
 
 2. In [OpticsFoundry_ControlLight](https://github.com/opticsfoundry/OpticsFoundry_ControlLight), run `DemoUpdateSequencerFirmware()` in ControlLight.cpp. It calls `CLA_UpdateSequencerFirmware(0, "...\\BOOT.bin")` and then `CLA_RebootSequencerWithTrialBoot(0)` (see "Trial boot" below; `CLA_RebootSequencer(0)` reboots without trial). In Python, use `update_sequencer_firmware(0, path)` and `reboot_sequencer_with_trial_boot(0)` (or `reboot_sequencer(0)`).
 
@@ -125,7 +131,7 @@ Use [OpticsFoundry_ControlLight](https://github.com/opticsfoundry/OpticsFoundry_
 
 To recover from a failed update (e.g. a power failure during programming), to update a board running older firmware without a JTAG programmer, or to test firmware without overwriting the QSPI flash, boot the Z-turn V2 from a microSD card:
 
-1. Format a microSD card with FAT32 and copy BOOT.bin onto it, named BOOT.BIN. If a file named INSTALL is present on the SD card, the SD card's BOOT.BIN will be installed as new firmware in the QSPI flash. If you don't want that, make sure there is no file named INSTALL on the SD card.
+1. Format a microSD card with FAT32 and copy BOOT.bin onto it, named BOOT.BIN. Unless a file named NOINSTALL is present on the SD card, the SD card's BOOT.BIN is installed as new firmware in the QSPI flash (see "Installing the firmware on a new board with an SD card" above). To just test the firmware on the SD card without changing the QSPI flash, create an empty file named NOINSTALL (any extension, e.g. NOINSTALL.txt) in the root folder of the card. The firmware info (`DemoSequencerFirmwareInfo()`) then reports "SD card install at boot: skipped (NOINSTALL file on the SD card)".
 2. Switch the board off, set JP1 to Open and JP2 to Closed (SD card boot mode), insert the card, and switch the board on. The boot mode jumpers are only read at power-on.
 3. To boot again from QSPI, switch the board off, set both jumpers to Closed (QSPI boot mode, Photo 2), and switch it on again.
 

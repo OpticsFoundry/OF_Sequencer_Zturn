@@ -68,3 +68,6 @@ Thumbs.db
 
 # ===== Optional: keep empty dirs =====
 !*/.gitkeep
+
+# ===== Released firmware boot image (downloadable from GitHub, see README) =====
+!/OpticsFoundry_Seq_Zturn_App_system/_ide/bootimage/BOOT.BIN
