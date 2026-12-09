@@ -49,7 +49,7 @@ Right click on projects in "Explorer" and select "Build all", or just "Build", t
 
 ### Downloading the firmware
 
-The current firmware boot image is part of this repository: [BOOT.BIN](https://github.com/opticsfoundry/OF_Sequencer_Zturn/raw/main/OF_Sequencer_Zturn_Vitis_2023.1/OpticsFoundry_Seq_Zturn_App_system/_ide/bootimage/BOOT.BIN) (.\OF_Sequencer_Zturn_Vitis_2023.1\OpticsFoundry_Seq_Zturn_App_system\_ide\bootimage\BOOT.BIN). It is updated together with the source code, so you don't need Vivado or Vitis to install the firmware. Install it with an SD card (below) or over Ethernet (see "Updating the firmware over Ethernet").
+The current firmware boot image is part of this repository: [BOOT.BIN](https://github.com/opticsfoundry/OF_Sequencer_Zturn/raw/main/OF_Sequencer_Zturn_Vitis_2023.1/OpticsFoundry_Seq_Zturn_App_system/_ide/bootimage/BOOT.BIN) (.\OF_Sequencer_Zturn_Vitis_2023.1\OpticsFoundry_Seq_Zturn_App_system\_ide\bootimage\BOOT.BIN). It is updated together with the source code, so you don't need Vivado or Vitis to install the firmware. Click the link, or on the GitHub page of the file use the "Download raw file" button. Don't use "Save link as" on the file's GitHub page: that saves an HTML page named BOOT.BIN, and a board booting from it does nothing at all (the red DONE LED D7 stays off). The correct file is about 4.5 MB. Install it with an SD card (below) or over Ethernet (see "Updating the firmware over Ethernet").
 
 ### Installing the firmware on a new board with an SD card (no JTAG programmer needed)
 
